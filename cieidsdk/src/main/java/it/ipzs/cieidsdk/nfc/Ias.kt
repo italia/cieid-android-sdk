@@ -8,6 +8,7 @@ import it.ipzs.cieidsdk.exceptions.PinNotValidException
 import it.ipzs.cieidsdk.nfc.algorithms.Algoritmi
 import it.ipzs.cieidsdk.nfc.algorithms.RSA
 import it.ipzs.cieidsdk.nfc.algorithms.Sha256
+import it.ipzs.cieidsdk.nfc.algorithms.generateDhPrivateExponent
 import it.ipzs.cieidsdk.nfc.extensions.hexStringToByteArray
 import it.ipzs.cieidsdk.util.CieIDSdkLogger
 import java.util.*
@@ -835,10 +836,7 @@ internal class Ias constructor(val isoDep: IsoDep) {
     @Throws(Exception::class)
     private fun dhKeyExchange() {
         CieIDSdkLogger.log("dhKeyExchange()")
-        var dh_prKey: ByteArray = byteArrayOf()
-        do {
-            dh_prKey = AppUtil.getRandomByte(dh_prKey, dh_q.size)
-        } while (dh_q[0].compareTo(dh_prKey[0]) < 0)
+        val dh_prKey = generateDhPrivateExponent(dh_q).toByteArray()
 
         val dhg = dh_g.clone()
         val rsa = RSA(dh_p, dh_prKey)
